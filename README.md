@@ -53,6 +53,21 @@ gh workflow run img-to-swr.yml --repo link-seek/url2hc \
 
 > 注意：SWR 按区域隔离存储。同区域 ECS 可内网拉取，跨区域需公网。k3s 在 `cn-north-9`，默认 `swr_region=cn-north-9`。
 
+> **老化规则是 create-only（by design）**：`set_swr_public.py` / OBS lifecycle 在规则已存在时
+> 直接跳过（日志 `already exists, skipping`）。所以**改 `expire_days` / `tag_pattern` 后重跑不会更新旧规则**——
+> 需要新规则时先在控制台（或 API）删掉旧规则再重跑，或换一个新的规则标识。
+
+## 区域默认值（三处不同，按需显式传参）
+
+| 工作流 | `swr_region` 默认 | 原因 |
+|---|---|---|
+| `download-to-obs.yml` | `cn-north-9` | OBS 桶在华北九 |
+| `img-to-swr.yml` | `cn-north-9` | 与 k3s/生产同区，可内网拉 |
+| `build-to-swr.yml` | `cn-north-4` | 历史默认（builder 在华北四） |
+
+> 跨区只能公网拉，且**推错区会导致仓库在新区不可见**。不确定时显式传 `swr_region`。
+> 老化规则同样是 create-only：改天数需先删旧规则（见上文说明）。
+
 ## 用法 - Dockerfile 构建并推送到 SWR
 
 ```bash
